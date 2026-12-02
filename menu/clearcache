@@ -26,4 +26,4 @@ notif_clearcache
 echo ""
 echo -e " ${GREEN} Back to menu in 2 sec ${NC}"
 sleep 1
-menu
+if [[ -t 0 ]]; then menu; else exit 0; fi

@@ -33,6 +33,6 @@ case $menu in
     ;;
  
 *)
-    menu
+    if [[ -t 0 ]]; then menu; else exit 0; fi
     ;;
 esac

@@ -173,4 +173,4 @@ echo -e "\033[1;96m___________________________________________\033[0m"
 echo "tunnel trojan ${user}" | at now +$pup minutes &> /dev/null
 echo "" 
 read -n 1 -s -r -p "Press any key to back on menu"
-menu
+if [[ -t 0 ]]; then menu; else exit 0; fi

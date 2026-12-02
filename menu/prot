@@ -32,4 +32,4 @@ echo -e " ${ORANGE} │  \e[1;97;101m✶ Install by Fahri Alimudin 082328013583 
 echo -e " ${ORANGE} ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛${NC}"
 echo ""
 read -n 1 -s -r -p "  Press Any Key To Back On Menu"
-menu
+if [[ -t 0 ]]; then menu; else exit 0; fi

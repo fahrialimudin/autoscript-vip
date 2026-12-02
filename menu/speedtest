@@ -55,7 +55,7 @@ install_ookla_speedtest() {
 if run_ookla_speedtest; then
     echo ""
     read -n 1 -s -r -p "Tekan tombol apa saja untuk kembali ke menu..."
-    menu
+    if [[ -t 0 ]]; then menu; else exit 0; fi
     exit 0
 fi
 
@@ -64,7 +64,7 @@ clear
 if run_ookla_speedtest; then
     echo ""
     read -n 1 -s -r -p "Tekan tombol apa saja untuk kembali ke menu..."
-    menu
+    if [[ -t 0 ]]; then menu; else exit 0; fi
     exit 0
 fi
 
@@ -75,4 +75,4 @@ echo "  curl -fsSL https://packagecloud.io/install/repositories/ookla/speedtest-
 echo "  apt-get install -y speedtest"
 echo ""
 read -n 1 -s -r -p "Tekan tombol apa saja untuk kembali ke menu..."
-menu
+if [[ -t 0 ]]; then menu; else exit 0; fi

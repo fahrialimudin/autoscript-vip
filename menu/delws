@@ -25,7 +25,7 @@ NUMBER_OF_CLIENTS=$(grep -c -E "^### " "/etc/xray/config.json")
 		echo ""
 		echo -e "\033[0;33m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\033[0m"
 		read -n 1 -s -r -p "Press any key to back on menu"
-        menu
+        if [[ -t 0 ]]; then menu; else exit 0; fi
 	fi
 
 	clear
@@ -40,14 +40,14 @@ NUMBER_OF_CLIENTS=$(grep -c -E "^### " "/etc/xray/config.json")
     echo -e "\033[0;33m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\033[0m"
 	read -rp "Input Username : " user
     if [ -z $user ]; then
-    menu
+    if [[ -t 0 ]]; then menu; else exit 0; fi
     else
     exp=$(grep -wE "^### $user" "/etc/xray/config.json" | cut -d ' ' -f 3 | sort | uniq)
     sed -i "/^### $user $exp/,/^},{/d" /etc/xray/config.json
-    sed -i "/^### $user $exp/,/^},{/d" /etc/vmess/.vmess.db
+    sed -i "/^### $user $exp/d" /etc/vmess/.vmess.db
     rm -rf /etc/vmess/$user
     rm -rf /etc/kyt/limit/vmess/ip/$user
-    rm -rf /var/www/html/vme-$selected_user.txt
+    rm -rf /var/www/html/vmess-$user.txt
     systemctl restart xray > /dev/null 2>&1
     clear
     echo -e "\033[0;33m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\033[0m"

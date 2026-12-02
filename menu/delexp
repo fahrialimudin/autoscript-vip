@@ -49,4 +49,4 @@ clear
                echo "Script are successfully run"
 echo -e "back to menu on 2 second"
 sleep 2
-menu               
+if [[ -t 0 ]]; then menu; else exit 0; fi

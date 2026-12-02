@@ -466,7 +466,7 @@ hijau='\033[1;35m'
 EOF
 ;;
 0|00|x|X)
-    menu
+    if [[ -t 0 ]]; then menu; else exit 0; fi
     exit 0
 ;;
 *)
@@ -479,4 +479,4 @@ esac
 echo -e ""
 echo -e " Berhasil disimpan."
 sleep 1
-menu
+if [[ -t 0 ]]; then menu; else exit 0; fi

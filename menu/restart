@@ -1,27 +1,42 @@
 #!/bin/bash
-RED='\033[0;31m'
-NC='\033[0m'
-GREEN='\033[0;32m'
+RED="\033[0;31m"
+NC="\033[0m"
+GREEN="\033[0;32m"
+YELL="\033[0;33m"
 clear
 echo -e ""
 echo -e " ${GREEN} Starting Restart All Service ${NC}"
-sleep 2
+echo -e " ${YELL} Sesi SSH kamu tidak akan terputus - koneksi yang sudah jalan tetap hidup saat service di-restart. ${NC}"
+echo -e ""
+do_restart() {
+  local name="$1"; shift
+  printf "  [....] Restarting %-28s" "$name"
+  "$@" >/dev/null 2>&1
+  local rc=$?
+  if [ $rc -eq 0 ]; then printf "\r  [ ${GREEN}OK${NC} ] Restarting %-28s\n" "$name"; else printf "\r  [${RED}FAIL${NC}] Restarting %-28s\n" "$name"; fi
+  sleep 0.3
+}
 systemctl daemon-reload >/dev/null 2>&1 || true
-systemctl restart ws >/dev/null 2>&1 || true
-systemctl restart haproxy >/dev/null 2>&1 || true
-systemctl restart xray >/dev/null 2>&1 || true
-systemctl restart openvpn-server@server-tcp openvpn-server@server-udp >/dev/null 2>&1 || systemctl restart openvpn >/dev/null 2>&1 || true
-systemctl restart ssh >/dev/null 2>&1 || /etc/init.d/ssh restart || true
-systemctl restart dropbear >/dev/null 2>&1 || /etc/init.d/dropbear restart || true
-systemctl restart nginx >/dev/null 2>&1 || /etc/init.d/nginx restart || true
-systemctl restart cron >/dev/null 2>&1 || true
+do_restart "ws" systemctl restart ws
+do_restart "haproxy" systemctl restart haproxy
+do_restart "xray" systemctl restart xray
+do_restart "nginx" systemctl restart nginx
+do_restart "ssh" systemctl restart ssh
+do_restart "dropbear" systemctl restart dropbear
+do_restart "openvpn-tcp" systemctl restart openvpn-server@server-tcp
+do_restart "openvpn-udp" systemctl restart openvpn-server@server-udp
+do_restart "slowdns-server" systemctl restart server.service
+do_restart "cron" systemctl restart cron
+do_restart "udp-custom" systemctl restart udp-custom
+do_restart "udp-mini-1" systemctl restart udp-mini-1
+do_restart "udp-mini-2" systemctl restart udp-mini-2
+do_restart "udp-mini-3" systemctl restart udp-mini-3
+do_restart "noobzvpns" systemctl restart noobzvpns
 systemctl enable --now netfilter-persistent rc-local >/dev/null 2>&1 || true
-for svc in udp-mini-1 udp-mini-2 udp-mini-3 udp-custom noobzvpns; do
-    systemctl enable --now "$svc" >/dev/null 2>&1 || true
-done
 netfilter-persistent save >/dev/null 2>&1 || true
 netfilter-persistent reload >/dev/null 2>&1 || true
 echo ""
+echo -e " ${GREEN} Semua service selesai di-restart. ${NC}"
 echo -e " ${GREEN} Back to menu in 2 sec ${NC}"
 sleep 2
-menu
+if [[ -t 0 ]]; then menu; else exit 0; fi

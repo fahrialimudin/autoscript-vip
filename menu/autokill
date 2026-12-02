@@ -46,7 +46,7 @@ case $AutoKill in
                 echo -e "        AutoKill Every     : 1 Minutes"      
                 echo -e ""
                 echo -e "\033[1;93m└──────────────────────────────────────────┘\033[0m"                         read -n 1 -s -r -p "Press [ Enter ] to back on menu"
-                menu                                
+                if [[ -t 0 ]]; then menu; else exit 0; fi
                 ;;
                 2)
                 echo -e ""
@@ -64,7 +64,7 @@ case $AutoKill in
                 echo -e ""
                 echo -e "\033[1;93m└──────────────────────────────────────────┘\033[0m"
                 read -n 1 -s -r -p "Press [ Enter ] to back on menu"
-                menu
+                if [[ -t 0 ]]; then menu; else exit 0; fi
                 ;;
                 3)
                 echo -e ""
@@ -82,7 +82,7 @@ case $AutoKill in
                 echo -e ""
                 echo -e "\033[1;93m└──────────────────────────────────────────┘\033[0m"
                 read -n 1 -s -r -p "Press [ Enter ] to back on menu"menu
-                menu
+                if [[ -t 0 ]]; then menu; else exit 0; fi
                 ;;
                 4)
                 clear
@@ -94,7 +94,7 @@ case $AutoKill in
                 echo -e ""
                 echo -e "\033[1;93m└──────────────────────────────────────────┘\033[0m"
                 read -n 1 -s -r -p "Press [ Enter ] to back on menu"
-                menu
+                if [[ -t 0 ]]; then menu; else exit 0; fi
                 ;;
                 x)
                 clear

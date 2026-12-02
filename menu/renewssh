@@ -60,7 +60,7 @@ echo -e ""
 echo -e "${ORANGE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\033[0m"
 echo -e ""
 read -n 1 -s -r -p "Press any key to back"
-menu
+if [[ -t 0 ]]; then menu; else exit 0; fi
 
 else
 clear
@@ -73,5 +73,5 @@ echo -e ""
 echo -e "${GREEN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\033[0m"
 echo -e ""
 read -n 1 -s -r -p "Press any key to back"
-menu
+if [[ -t 0 ]]; then menu; else exit 0; fi
 fi

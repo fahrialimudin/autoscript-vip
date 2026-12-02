@@ -75,7 +75,8 @@ vlx=$(grep -c -E "^#& " "/etc/xray/config.json")
 let vla=$vlx/2
 vmc=$(grep -c -E "^### " "/etc/xray/config.json")
 let vma=$vmc/2
-ssh1="$(awk -F: '$3 >= 1000 && $1 != "nobody" {print $1}' /etc/passwd | wc -l)"
+ssh1="$(grep -c '^#ssh# ' /etc/ssh/.ssh.db 2>/dev/null)"
+ssh1="${ssh1:-0}"
 trx=$(grep -c -E "^#! " "/etc/xray/config.json")
 let trb=$trx/2
 ssx=$(grep -c -E "^#!# " "/etc/xray/config.json")
@@ -120,7 +121,7 @@ printf " ${NC} │ %b%-18s${NC}│ %b%-18s${NC}│ %b%-19s${NC}│\n" "$p" "[01]
 printf " ${NC} │ %b%-18s${NC}│ %b%-18s${NC}│ %b%-19s${NC}│\n" "$p" "[02] VMESS MENU"    "$p" "[09] GOTOP X RAM"  "$p" "[16] CHANGE DOMAIN"
 printf " ${NC} │ %b%-18s${NC}│ %b%-18s${NC}│ %b%-19s${NC}│\n" "$p" "[03] VLESS MENU"    "$p" "[10] RESTART ALL"  "$p" "[17] FIX CRT DOMAIN"
 printf " ${NC} │ %b%-18s${NC}│ %b%-18s${NC}│ %b%-19s${NC}│\n" "$p" "[04] TROJAN MENU"   "$p" "[11] COLOUR"       "$p" "[18] CHANGE BANNER"
-printf " ${NC} │ %b%-18s${NC}│ %b%-18s${NC}│ %b%-19s${NC}│\n" "$p" "[05] AKUN NOOBZVPN" "$p" "[12] UPDATE MENU"  "$p" "[19] RESTART BANNER"
+printf " ${NC} │ %b%-18s${NC}│ %b%-18s${NC}│ %b%-19s${NC}│\n" "$p" "[05] AKUN NOOBZVPN" "$p" "[12] UPDATE MENU"  "$p" "[19] RESTART"
 printf " ${NC} │ %b%-18s${NC}│ %b%-18s${NC}│ %b%-19s${NC}│\n" "$p" "[06] SS - LIBEV"    "$p" "[13] RUNNING"      "$p" "[20] SPEEDTEST"
 printf " ${NC} │ %b%-18s${NC}│ %b%-18s${NC}│ %b%-19s${NC}│\n" "$p" "[07] INSTALL UDP"   "$p" "[14] INFO PORT"    "$p" "[21] EKSTRAK MENU"
 echo -e " ${NC} ╰════════════════════════════════════════════════════════════╯"
@@ -128,7 +129,7 @@ echo -e " ${NC} ╭════════════════════�
 echo -e " ${NC} │\033[0;37m Script Version $YELL= \033[0;37m LIFETIME - Fahri Alimudin 082328013583 "
 echo -e " ${NC} ╰════════════════════════════════════════════════════════════╯\033[0;37m"
 echo -e " "
-read -p "  Options [ 1 - 21 ] ❱❱❱ " opt
+read -p "  Options [ 1 - 21 ] ❱❱❱ " opt || exit 0
 echo -e ""
 case $opt in
 1 | 01)
@@ -205,7 +206,7 @@ nano /etc/issue.net
 ;;
 19)
 clear
-/etc/init.d/dropbear restart
+restart
 ;;
 20)
 clear
@@ -219,9 +220,9 @@ m-system
 exit
 ;;
 x)
-menu
+if [[ -t 0 ]]; then menu; else exit 0; fi
 ;;
 *) clear ;
-menu
+if [[ -t 0 ]]; then menu; else exit 0; fi
 ;;
 esac

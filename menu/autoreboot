@@ -137,7 +137,7 @@ autoreboot
 ;;
 0 | 00)
 clear
-menu
+if [[ -t 0 ]]; then menu; else exit 0; fi
 ;;
 x)
 exit

@@ -74,7 +74,7 @@ sed -i "s/xxx/${domain}/g" /etc/nginx/conf.d/xray.conf
 systemctl restart nginx haproxy ws xray; systemctl restart openvpn-server@server-tcp openvpn-server@server-udp >/dev/null 2>&1 || true
 echo -e "\033[0;37m Successfully Fix All Service\033[0m"
 sleep 2
-menu
+if [[ -t 0 ]]; then menu; else exit 0; fi
 }
 
 function hapus(){
@@ -85,7 +85,7 @@ wget -q -O /etc/nginx/conf.d/xray.conf "https://raw.githubusercontent.com/fahria
 wget -q -O /etc/xray/config.json "https://raw.githubusercontent.com/fahrialimudin/autoscript-vip/main/media/config.json"
 systemctl restart nginx xray
 sleep 2
-menu
+if [[ -t 0 ]]; then menu; else exit 0; fi
 }
 
 clear

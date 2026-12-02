@@ -88,4 +88,4 @@ echo -e " Script by Fahri Alimudin 082328013583       "
 echo ""
 read -n 1 -s -r -p "Press any key to back on menu"
 
-menu
+if [[ -t 0 ]]; then menu; else exit 0; fi

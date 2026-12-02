@@ -135,7 +135,7 @@ echo -e " "
 echo -e "\033[0;32m Fahri Alimudin 082328013583 ${NC}"
 echo ""
 read -n 1 -s -r -p "Press any key to back on menu"
-menu
+if [[ -t 0 ]]; then menu; else exit 0; fi
 }
 
 function editlimit(){
@@ -152,7 +152,7 @@ NUMBER_OF_CLIENTS=$(grep -c -E "^### " "/etc/vmess/.vmess.db")
                 echo -e "\033[0;34m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\033[0m"
         echo ""
         read -n 1 -s -r -p "Press any key to back on menu"
-        menu
+        if [[ -t 0 ]]; then menu; else exit 0; fi
         fi
 
         clear
@@ -166,7 +166,7 @@ NUMBER_OF_CLIENTS=$(grep -c -E "^### " "/etc/vmess/.vmess.db")
     echo -e "\033[0;34m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\033[0m"
         read -rp "Input Username : " user
     if [ -z $user ]; then
-    menu
+    if [[ -t 0 ]]; then menu; else exit 0; fi
     else
     read -p "Limit (IP): " ips
     echo -e "${ips}" > /etc/vmess/limit-ip/${user}
@@ -181,7 +181,7 @@ NUMBER_OF_CLIENTS=$(grep -c -E "^### " "/etc/vmess/.vmess.db")
     echo -e "\033[0;34m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\033[0m"
     echo ""
     read -n 1 -s -r -p "Press any key to back on menu"
-    menu
+    if [[ -t 0 ]]; then menu; else exit 0; fi
     fi
     
 }

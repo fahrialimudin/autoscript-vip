@@ -64,7 +64,7 @@ until [[ $user =~ ^[a-zA-Z0-9_]+$ && ${CLIENT_EXISTS} == '0' ]]; do
     echo ""
     echo -e "\033[0;34m◇━━━━━━━━━━━━━━━━━◇\033[0m"
     read -n 1 -s -r -p "Press any key to back on menu"
-    menu
+    if [[ -t 0 ]]; then menu; else exit 0; fi
   fi
 done
 uuid=$(cat /proc/sys/kernel/random/uuid)
@@ -231,4 +231,4 @@ echo -e "\033[0;32m Fahri Alimudin 082328013583 ${NC} "
 echo "" 
 read -n 1 -s -r -p "Press any key to back on menu"
 
-menu
+if [[ -t 0 ]]; then menu; else exit 0; fi

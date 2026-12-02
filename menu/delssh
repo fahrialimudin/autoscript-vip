@@ -27,7 +27,6 @@ if [[ "$status" = "L" ]]; then
 printf "%-17s %2s %-17s %2s \n" "$AKUN" "$exp     "
 else
 printf "%-17s %2s %-17s %2s \n" "$AKUN" "$exp     "
-rm -f /var/www/html/ssh-${selected_Login}.txt
 fi
 fi
 done < /etc/passwd
@@ -39,6 +38,8 @@ read -p "Ketik Usernamenya : " Pengguna
 
 if getent passwd $Pengguna > /dev/null 2>&1; then
         userdel $Pengguna > /dev/null 2>&1
+        rm -f /var/www/html/ssh-${Pengguna}.txt
+        sed -i "/^#ssh# ${Pengguna} /d" /etc/ssh/.ssh.db
         echo -e "User $Pengguna Berhasil Di Hapus Sayang."
 else
         echo -e "Failure: User $Pengguna Tidak Di Temukan."
