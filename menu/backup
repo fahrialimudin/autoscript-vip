@@ -1,0 +1,60 @@
+#!/bin/bash
+clear
+IP=$(curl -sS ipv4.icanhazip.com)
+domain=$(cat /etc/xray/domain)
+date=$(date +"%Y-%m-%d")
+
+mkdir -p /root/backup-vps
+rm -rf /root/backup
+mkdir -p /root/backup
+cp /etc/passwd /root/backup/
+cp /etc/group /root/backup/
+cp /etc/shadow /root/backup/
+cp /etc/gshadow /root/backup/
+cp /etc/crontab /root/backup/
+cp -r /var/lib/kyt /root/backup/kyt 2>/dev/null || true
+cp -r /etc/xray /root/backup/xray 2>/dev/null || true
+cp -r /var/www/html /root/backup/html 2>/dev/null || true
+cp -r /etc/slowdns /root/backup/slowdns 2>/dev/null || true
+
+cd /root
+zip -r "/root/backup-vps/${IP}-${date}.zip" backup >/dev/null 2>&1
+rm -rf /root/backup
+
+if rclone listremotes 2>/dev/null | grep -qx "dr:"; then
+    email=$(cat /root/email 2>/dev/null || cat /home/email 2>/dev/null || true)
+    if [[ -z "$email" ]]; then
+        echo "Masukkan Email Untuk Menerima Backup"
+        read -rp "Input Your Email : " -e email
+        echo "$email" > /root/email
+        echo "$email" > /home/email
+    fi
+    rclone copy "/root/backup-vps/${IP}-${date}.zip" dr:backup/
+    url=$(rclone link "dr:backup/${IP}-${date}.zip")
+    id=$(echo "$url" | grep '^https' | cut -d'=' -f2)
+    link="https://drive.google.com/u/4/uc?id=${id}&export=download"
+    echo -e "Detail Backup\n==================================\nIP VPS      : $IP\nLink Backup : $link\nTanggal     : $date\n==================================" | mail -s "Backup Data" "$email" 2>/dev/null || true
+    clear
+    echo -e "Detail Backup (Cloud + Lokal)"
+    echo -e "=================================="
+    echo -e "IP VPS      : $IP"
+    echo -e "Domain      : $domain"
+    echo -e "Link Backup : $link"
+    echo -e "File Lokal  : /root/backup-vps/${IP}-${date}.zip"
+    echo -e "Tanggal     : $date"
+    echo -e "=================================="
+else
+    clear
+    echo -e "Detail Backup (Lokal)"
+    echo -e "=================================="
+    echo -e "IP VPS      : $IP"
+    echo -e "Domain      : $domain"
+    echo -e "File Backup : /root/backup-vps/${IP}-${date}.zip"
+    echo -e "Tanggal     : $date"
+    echo -e "=================================="
+    echo -e "Catatan: Remote rclone 'dr:' belum dikonfigurasi."
+    echo -e "Jalankan 'rclone config' (nama remote: dr) jika ingin upload otomatis ke Google Drive."
+fi
+echo ""
+read -n 1 -s -r -p "Press any key to back on menu"
+menu-backup

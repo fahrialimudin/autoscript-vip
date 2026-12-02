@@ -1,0 +1,63 @@
+#!/bin/bash
+yellow="\033[0;33m"
+Red="\033[91;1m"
+Cyan="\033[96;1m"
+Xark="\033[0m"
+GreenBe="\033[5;32m"
+
+clear
+
+function Daftar_Account() {
+    echo -e "${Cyan}══════════════════════════════════════════${Xark}"
+    echo -e "         DAFTAR ACCOUNT VMESS"
+    echo -e "${Cyan}══════════════════════════════════════════${Xark}"
+    grep -E "^### " "/etc/xray/config.json" | cut -d ' ' -f 2-3 | column -t | sort | uniq
+    echo -e "${Cyan}══════════════════════════════════════════${Xark}"
+}
+
+function change_vmess_quota() {
+    echo ""
+    read -p " Input Username        : " user
+    if [[ -z "$user" ]]; then
+        menu
+        exit 0
+    fi
+    quota_file="/etc/vmess/${user}"
+    if [ -e "$quota_file" ]; then
+        current_quota=$(cat "$quota_file")
+        echo ""
+        echo -e "${Cyan} BEFORE QUOTA ${Xark}"
+        echo -e "${GreenBe} Quota      : $((current_quota / 1024 / 1024 / 1024)) GB ${Xark}"
+        echo -e "${GreenBe} Username   : $user ${Xark}"
+        echo ""
+        read -p " Input New Quota (GB)  : " new_quota
+        if [[ -z "$new_quota" || ! "$new_quota" =~ ^[0-9]+$ ]]; then
+            echo "Masukan tidak valid. Kuota tidak berubah."
+        else
+            new_quota_bytes=$((new_quota * 1024 * 1024 * 1024))
+            echo "${new_quota_bytes}" > "${quota_file}"
+            exp=$(grep -w "^### ${user}" /etc/vmess/.vmess.db 2>/dev/null | awk '{print $3}' | head -n1)
+            uuid=$(grep -w "^### ${user}" /etc/vmess/.vmess.db 2>/dev/null | awk '{print $4}' | head -n1)
+            iplimit=$(cat "/etc/kyt/limit/vmess/ip/${user}" 2>/dev/null || echo "2")
+            if [[ -n "$exp" && -n "$uuid" ]]; then
+                sed -i "/^### ${user} /d" /etc/vmess/.vmess.db
+                echo "### ${user} ${exp} ${uuid} ${new_quota_bytes} ${iplimit}" >> /etc/vmess/.vmess.db
+            fi
+            echo -e "${GreenBe} Successfully Updated ${Xark}"
+            echo -e "${yellow} Username    : $user ${Xark}"
+            echo -e "${yellow} New Quota   : $new_quota GB ${Xark}"
+        fi
+    else
+        echo ""
+        echo -e "${Red} Username tidak ditemukan : $user ${Xark}"
+    fi
+}
+
+Daftar_Account
+change_vmess_quota
+
+echo ""
+echo -e " Script by Fahri Alimudin 082328013583"
+echo ""
+read -n 1 -s -r -p "Press any key to back on menu"
+m-vmess

@@ -1,0 +1,53 @@
+#!/bin/bash
+RED='\033[0;31m'
+NC='\033[0m'
+GREEN='\033[0;32m'
+clear
+Info="\033[32m[ON]\033[0m"
+Error="\033[31m[OFF]\033[0m"
+cek=$(cat /home/limit 2>/dev/null || true)
+NIC=$(ip -4 route show default | awk '{print $5; exit}')
+
+function start () {
+    echo -e "Limit Speed All Service (Interface: $NIC)"
+    read -p "Set maximum download rate (in Kbps): " down
+    read -p "Set maximum upload rate (in Kbps): " up
+    if [[ -n "$down" && -n "$up" ]]; then
+        echo "Start Configuration..."
+        wondershaper -ca "$NIC" >/dev/null 2>&1 || true
+        wondershaper -a "$NIC" -d "$down" -u "$up" >/dev/null 2>&1
+        echo "start" > /home/limit
+        echo -e "${GREEN}Done! Download: ${down} Kbps, Upload: ${up} Kbps${NC}"
+    fi
+    sleep 2
+    m-system
+}
+
+function stop () {
+    wondershaper -ca "$NIC" >/dev/null 2>&1 || true
+    : > /home/limit
+    echo -e "${GREEN}Limit Speed dihentikan.${NC}"
+    sleep 2
+    m-system
+}
+
+if [[ "$cek" = "start" ]]; then
+    sts="${Info}"
+else
+    sts="${Error}"
+fi
+
+echo -e "=================================="
+echo -e "    Limit Bandwidth Speed $sts"
+echo -e "=================================="
+echo -e "[1]. Start Limit"
+echo -e "[2]. Stop Limit"
+echo -e "[0]. Back to Menu"
+echo -e "=================================="
+read -rp "Please Enter The Correct Number : " -e num
+case "$num" in
+    1) start ;;
+    2) stop ;;
+    0) m-system ;;
+    *) clear; echo "Invalid option"; sleep 1; m-system ;;
+esac

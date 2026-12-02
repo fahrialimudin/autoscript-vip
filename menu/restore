@@ -1,0 +1,42 @@
+#!/bin/bash
+RED='\033[0;31m'
+NC='\033[0m'
+GREEN='\033[0;32m'
+green() { echo -e "\033[32;1m${*}\033[0m"; }
+clear
+echo "Silahkan Masukin Link Backup atau Path File Lokal (.zip)"
+read -rp "Link / Path File: " -e url
+if [[ -z "$url" ]]; then
+    menu-backup
+    exit 0
+fi
+cd /root
+rm -rf /root/backup /root/backup.zip
+if [[ -f "$url" ]]; then
+    cp -f "$url" /root/backup.zip
+else
+    wget -O /root/backup.zip "$url" || { echo -e "${RED}Gagal mengunduh file backup.${NC}"; sleep 2; menu-backup; exit 1; }
+fi
+unzip -o /root/backup.zip -d /root >/dev/null 2>&1
+rm -f /root/backup.zip
+if [[ -d /root/backup ]]; then
+    echo "Start Restore..."
+    cd /root/backup
+    cp -f passwd /etc/ 2>/dev/null || true
+    cp -f group /etc/ 2>/dev/null || true
+    cp -f shadow /etc/ 2>/dev/null || true
+    cp -f gshadow /etc/ 2>/dev/null || true
+    cp -rf kyt /var/lib/ 2>/dev/null || true
+    cp -rf xray /etc/ 2>/dev/null || true
+    cp -rf html /var/www/ 2>/dev/null || true
+    cp -rf slowdns /etc/ 2>/dev/null || true
+    cp -f crontab /etc/ 2>/dev/null || true
+    rm -rf /root/backup
+    systemctl restart xray nginx haproxy ssh dropbear server client >/dev/null 2>&1 || true
+    green "Restore VPS Done!"
+else
+    echo -e "${RED}Struktur folder backup tidak valid.${NC}"
+fi
+echo ""
+read -n 1 -s -r -p "Press any key to back on menu"
+menu-backup

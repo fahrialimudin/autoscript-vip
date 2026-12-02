@@ -1,0 +1,54 @@
+#!/bin/bash
+NC='\e[0m'
+green() { echo -e "\033[32;1m${*}\033[0m"; }
+red() { echo -e "\033[31;1m${*}\033[0m"; }
+clear
+MYIP=$(curl -sS ipv4.icanhazip.com)
+OLD_DOMAIN=$(cat /etc/xray/domain 2>/dev/null || true)
+
+echo -e "Sebelum Ganti Domain Harap Pointing Dulu IP VPS ($MYIP) ke Domain Baru"
+echo -e "Domain saat ini : ${OLD_DOMAIN}"
+green "Ganti Domain"
+read -rp "Input domain baru : " -e pp
+pp=$(echo "$pp" | tr -d '[:space:]')
+if [[ -z "$pp" || "$pp" != *.* ]]; then
+    red "Domain kosong atau tidak valid."
+    sleep 2
+    menu
+    exit 0
+fi
+
+echo "$pp" > /etc/xray/domain
+echo "$pp" > /root/domain
+echo "IP=${MYIP}" > /var/lib/kyt/ipvps.conf
+echo "dns.${pp}" > /etc/xray/dns
+hostnamectl set-hostname "$pp" >/dev/null 2>&1 || true
+
+# Update Nginx server_name
+if [[ -n "$OLD_DOMAIN" && -f /etc/nginx/conf.d/xray.conf ]]; then
+    sed -i "s/${OLD_DOMAIN}/${pp}/g" /etc/nginx/conf.d/xray.conf
+fi
+
+# Update SlowDNS NS domain in systemd units
+if [[ -n "$OLD_DOMAIN" ]]; then
+    sed -i "s/dns\.${OLD_DOMAIN}/dns.${pp}/g" /etc/systemd/system/server.service /etc/systemd/system/client.service 2>/dev/null || true
+fi
+
+# Update OVPN client profiles
+for ov in /var/www/html/*.ovpn /etc/openvpn/*.ovpn; do
+    if [[ -f "$ov" && -n "$OLD_DOMAIN" ]]; then
+        sed -i "s/remote ${OLD_DOMAIN}/remote ${pp}/g" "$ov"
+    fi
+done
+
+green "Pasang SSL untuk ${pp}..."
+if /usr/local/sbin/autoxray-ssl "$pp"; then
+    systemctl daemon-reload
+    systemctl restart nginx xray haproxy server client >/dev/null 2>&1 || true
+    green "Domain & SSL berhasil diperbarui ke ${pp} (SlowDNS NS: dns.${pp})"
+else
+    red "[ERROR] Gagal memasang SSL. Periksa DNS dan port 80."
+fi
+echo ""
+read -n 1 -s -r -p "Press any key to back on menu"
+menu

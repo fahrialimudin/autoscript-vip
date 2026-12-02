@@ -1,0 +1,34 @@
+#!/bin/bash
+GREEN='\033[0;32m'
+YELLOW='\033[0;33m'
+RED='\033[0;31m'
+NC='\033[0m'
+clear
+echo -e "${YELLOW}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+echo -e "          UDP CUSTOM MANAGER"
+echo -e "${YELLOW}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+
+if [ ! -x /etc/udp/udp-custom ]; then
+    echo "Mengunduh installer UDP Custom dari repository..."
+    tmp=$(mktemp)
+    if curl --retry 3 --connect-timeout 15 -fsSL "https://raw.githubusercontent.com/fahrialimudin/autoscript-vip/main/media/udp-custom.sh" -o "$tmp" && [ -s "$tmp" ]; then
+        chmod 700 "$tmp"
+        "$tmp" || echo -e "${RED}Installer UDP Custom mengembalikan error.${NC}"
+        rm -f "$tmp"
+    else
+        rm -f "$tmp"
+        echo -e "${RED}Gagal mengunduh installer UDP Custom.${NC}"
+    fi
+else
+    echo -e "${GREEN}UDP Custom sudah terpasang di /etc/udp/udp-custom.${NC}"
+fi
+
+systemctl daemon-reload >/dev/null 2>&1 || true
+systemctl enable --now udp-custom >/dev/null 2>&1 || true
+systemctl restart udp-custom >/dev/null 2>&1 || true
+
+echo -e "Status udp-custom : ${GREEN}$(systemctl is-active udp-custom 2>/dev/null)${NC}"
+echo -e "Port listen       : 36712/udp (NAT 1-65535 kecuali 53, 5300, 2200, 7100-7300)"
+echo ""
+read -n 1 -s -r -p "Press any key to back on menu"
+menu
