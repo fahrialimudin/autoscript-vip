@@ -70,7 +70,7 @@ trap resume_services EXIT
 systemctl stop nginx haproxy >/dev/null 2>&1 || true
 
 "$acme" --set-default-ca --server letsencrypt || exit 1
-if "$acme" --issue --server letsencrypt -d "$DOMAIN" --standalone -k ec-256; then
+if "$acme" --issue --server letsencrypt -d "$DOMAIN" --standalone -k ec-384; then
     # Buat terlebih dahulu agar permission tidak menjadi world-readable.
     touch /etc/xray/xray.crt /etc/xray/xray.key
     chown root:www-data /etc/xray/xray.crt /etc/xray/xray.key
